@@ -16,30 +16,32 @@
 <meta property="og:url" content="https://jeeikoo.github.io/zykor-iphone/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Application esport de l'équipe Zykor, pensée pour le téléphone : accueil avec le prochain match, calendrier et résultats, section en direct, cinq équipes, actualités, statistiques, pronostics, favoris et boutique. Un espace staff permet de publier matchs, scores, actus et rosters. Univers noir, blanc et rouge avec un renard. App de club esport, app de fans.">
-<meta name="theme-color" content="#08080a">
-<link rel="stylesheet" href="style.css?v=2.2"></head><body>
-<header id="top"><a id="brand" href="#accueil"><img src="head.webp" alt="" width="33" height="26">ZYKOR</a>
+<meta name="theme-color" content="#07040b">
+<link rel="stylesheet" href="style.css?v=3.0"></head><body>
+<header id="top"><a id="brand" href="#accueil"><img src="head.webp" alt="" width="33" height="26">Zykor</a>
 <nav id="nav" aria-label="Navigation principale"></nav><span id="acts" style="display:flex"></span></header>
 <div id="ex" hidden><p class="wrap"></p></div>
 <main id="main" tabindex="-1"></main>
 <dialog id="dlg"><div class="bx" id="dbx"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="config.js?v=2.2"></script>
-<script src="web.js?v=2.2"></script>
-<script src="natif.js?v=2.2"></script>
+<script src="config.js?v=3.0"></script>
+<script src="web.js?v=3.0"></script>
+<script src="natif.js?v=3.0"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),https=u=>/^https:\/\//i.test(u||'')?u:'';
 const H=36e5,DAY=24*H,LIVE_MAX=6*H;
 const GAMES=[
  {id:'val',slug:'valorant',n:'Valorant',s:'Valorant',roles:['Duelliste','Initiateur','Contrôleur','Sentinelle','Flex']},
- {id:'r6',slug:'rainbow-six',n:'Rainbow Six Siege',s:'R6 Siege',roles:['Entry','Entry','Support','Support','Flex']},
- {id:'rl',slug:'rocket-league',n:'Rocket League',s:'Rocket League',roles:['Joueur 1','Joueur 2','Joueur 3']},
- {id:'cod',slug:'call-of-duty',n:'Call of Duty',s:'Call of Duty',roles:['SMG','SMG','AR','Flex']},
- {id:'fn',slug:'fortnite',n:'Fortnite',s:'Fortnite',br:1,roles:['Joueur 1','Joueur 2']}];
+ {id:'r6',c:['#c9541c','#ffb35c'],slug:'rainbow-six',n:'Rainbow Six Siege',s:'R6 Siege',roles:['Entry','Entry','Support','Support','Flex']},
+ {id:'rl',c:['#e3122d','#ff8a94'],slug:'rocket-league',n:'Rocket League',s:'Rocket League',roles:['Joueur 1','Joueur 2','Joueur 3']},
+ {id:'cod',c:['#047857','#2dd4bf'],slug:'call-of-duty',n:'Call of Duty',s:'Call of Duty',roles:['SMG','SMG','AR','Flex']},
+ {id:'fn',c:['#7c3aed','#38bdf8'],slug:'fortnite',n:'Fortnite',s:'Fortnite',br:1,roles:['Joueur 1','Joueur 2']}];
 const G=id=>GAMES.find(g=>g.id===id)||GAMES[0];
 /* image de chaque jeu : celle envoyée par le staff, sinon l'illustration Zykor */
 const pic=g=>/^[\w-]{8,80}$/.test(D.images[g.id]||'')?(window.ZBLOB||'/_blob/')+D.images[g.id]:`jeu-${g.id}.webp`;
+/* couleur propre à chaque équipe, comme sur zykor.cloud */
+const co0=g=>g.c?` style="--red:${g.c[0]};--or:${g.c[1]}"`:'',kj=(t,c='')=>`<span class="kj ${c}" lang="ja" aria-hidden="true">${t}</span>`;
 const cu=g=>D.images[g.id]?' cu':'';
 const im=(g,c='')=>`<img class="${c}" src="${pic(g)}" data-g="${g.id}" alt="">`;
 document.addEventListener('error',e=>{const g=e.target.dataset?.g;if(g&&!e.target.src.endsWith(`jeu-${g}.webp`))e.target.src=`jeu-${g}.webp`},true);
@@ -76,6 +78,8 @@ const DEMO={
   {id:'n3',title:'Rocket League gagne 3 à 1 en ligue ouverte',tag:'Résultat',game:'rl',date:at(-1,22,30),body:'Victoire de l’équipe Rocket League pour la quatrième journée. Prochaine rencontre : la qualification ouverte.'}],
  rosters:{},links:{}};
 const demo=()=>state==='demo',src=()=>demo()?DEMO:D;
+/* liens officiels, tant que le staff n'en a pas enregistré d'autres */
+const DL={discord:'https://discord.gg/zykor',tiktok:'https://www.tiktok.com/@zykor.esport',stream:'https://www.twitch.tv/zykoresport'},lk=()=>Object.values(src().links).some(Boolean)?src().links:DL;
 const status=m=>{const s=+new Date(m.start),n=now();return m.off?'off':m.done?'done':n<s?'next':n<s+LIVE_MAX?'live':'wait'};
 const all=()=>[...src().matches].filter(m=>!isNaN(+new Date(m.start))).sort((a,b)=>new Date(a.start)-new Date(b.start));
 const news=()=>[...src().news].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||new Date(b.date)-new Date(a.date));
@@ -101,16 +105,18 @@ const ncard=(n,i)=>`<button class="nw ${i?'':'big'}" data-a="news" data-id="${es
 
 const V={};
 V.accueil=()=>{
- const live=mine(by('live')),next=mine(by('next')),m=live[0]||next[0],g=m&&G(m.game),L=m&&status(m)==='live',st=m&&https(m.stream||src().links.stream);
+ const live=mine(by('live')),next=mine(by('next')),m=live[0]||next[0],g=m&&G(m.game),L=m&&status(m)==='live',st=m&&https(m.stream||lk().stream);
  const back=mine(by('done')).reverse().slice(0,4),nx=[...live,...next].filter(x=>x!==m).slice(0,4),nn=news().filter(n=>!n.game||fav.includes(n.game)).slice(0,3);
- const hero=m?`<div class="hero${cu(g)}">${im(g,'kv')}<div class="wrap in"><p>${L?'Match en cours':'Prochain match'}</p><div class="card fx"><div class="t"><span>${g.n}${m.comp&&m.comp!==nm(m)?' · '+esc(m.comp):''}</span>${L?'<span class="lv">En direct</span>':`<span style="white-space:nowrap">${g.br?'Tournoi':'BO'+(+m.bo||1)}</span>`}</div>
- ${g.br?`<h1 style="margin:16px 0 6px;font-size:24px">${esc(nm(m))}</h1><p class="mut" style="margin-bottom:16px">${rel(m.start)} à ${hm(m.start)}</p>`:`<div class="vs"><div class="n">${cz}Zykor</div><div class="sc num">${L?score(m):`${hm(m.start)}<small>${rel(m.start)}</small>`}</div><div class="n">${co(m)}${esc(nm(m))}</div></div>`}
+ const embl=`<div class="acc"><div class="wrap">${kj('狐の炎','kv0')}<div class="dq"><img src="logo.webp" width="505" height="605" alt=""></div><div><h1 class="zy">Zykor</h1><p class="su">Structure esport</p><div class="act">${https(lk().discord)?`<a class="btn" href="${esc(https(lk().discord))}" target="_blank" rel="noopener">Rejoindre le Discord</a>`:''}<a class="btn k" href="https://zykor.cloud/tournoi/" target="_blank" rel="noopener">Notre tournoi</a></div></div></div></div>`;
+ const aff=m?`<section class="wrap"${co0(g)}><div class="hd"><h2>${L?'Match en cours':'Prochain match'}</h2></div><div class="card mx${cu(g)}">${im(g)}<div class="fx"><div class="t"><span>${g.n}${m.comp&&m.comp!==nm(m)?' · '+esc(m.comp):''}</span>${L?'<span class="lv">En direct</span>':`<span style="white-space:nowrap">${g.br?'Tournoi':'BO'+(+m.bo||1)}</span>`}</div>
+ ${g.br?`<h3 style="margin:16px 0 6px;font-size:26px">${esc(nm(m))}</h3><p class="mut" style="margin-bottom:16px">${rel(m.start)} à ${hm(m.start)}</p>`:`<div class="vs"><div class="n">${cz}Zykor</div><div class="sc num">${L?score(m):`${hm(m.start)}<small>${rel(m.start)}</small>`}</div><div class="n">${co(m)}${esc(nm(m))}</div></div>`}
  ${L?'':`<p class="sm mut num" style="text-align:center;margin:-4px 0 16px" data-cd="${esc(m.start)}"></p>`}
- <div class="act">${L&&st?`<a class="btn" href="${esc(st)}" target="_blank" rel="noopener">Regarder</a>`:''}<button class="btn ${L&&st?'k':'w'}" data-a="match" data-id="${esc(m.id)}">Détails du match</button></div></div></div></div>`
- :`<div class="hero nu"><div class="wrap in nm" style="padding-top:44px"><img src="logo.webp" width="505" height="605" alt="Zykor">${state==='load'?'<p class="mut">Chargement…</p>':state==='out'?'<h1>Connexion impossible</h1><p class="mut">Vérifiez votre réseau pour voir les matchs et les actualités.</p>':`<h1>Aucun match programmé</h1><p class="mut">Les prochaines rencontres seront annoncées ici.</p>${canEdit?'<a class="btn" style="margin-top:12px" href="#staff">Ajouter un match</a>':''}`}</div></div>`;
+ <div class="act">${L&&st?`<a class="btn" href="${esc(st)}" target="_blank" rel="noopener">Regarder</a>`:''}<button class="btn ${L&&st?'k':''}" data-a="match" data-id="${esc(m.id)}">Détails du match</button></div></div></div></section>`
+ :`<section class="wrap"><div class="hd"><h2>Prochain match</h2></div><div class="card vide">${state==='load'?'<p class="mut">Chargement…</p>':state==='out'?'<h3>Connexion impossible</h3><p class="mut">Vérifiez votre réseau pour voir les matchs et les actualités.</p>':`<h3>Aucun match programmé</h3><p class="mut">Les prochaines rencontres seront annoncées ici.</p>${canEdit?'<a class="btn" href="#staff">Ajouter un match</a>':''}`}</div></section>`;
+ const hero=L?aff+embl:embl+aff,fl=ico('<path d="M9 5l7 7-7 7"/>',20),club=`<section class="wrap"><div class="hd"><h2>Le club</h2></div><div class="cl">${[['長','Notre équipe','Le staff et les managers de Zykor.','#staff'],['杯','Tournois','Les compétitions où joue Zykor.','#tournois'],['募','Recrutement','Les places à prendre chez Zykor.','#recrutement']].map(([k,t,d,u])=>`<a class="card" href="https://zykor.cloud/${u}" target="_blank" rel="noopener">${kj(k)}<div><h3>${t}</h3><p class="sm mut">${d}</p></div>${fl}</a>`).join('')}</div></section>`;
  const A=nx.length?`<section class="wrap"><div class="hd"><h2>À venir</h2><a href="#matchs">Calendrier</a></div>${list(nx)}</section>`:'',B=back.length?`<section class="wrap"><div class="hd"><h2>Derniers résultats</h2><a href="#matchs" data-a="past">Tout voir</a></div>${list(back)}</section>`:'';
- return hero+(A||B?`<div class="two-c">${A}${B}</div>`:'')+(nn.length?`<section class="wrap"><div class="hd"><h2>Actualités</h2></div><div class="news">${nn.map(ncard).join('')}</div></section>`:'')+`<section class="wrap"><div class="hd"><h2>Équipes</h2></div>${tiles("mi")}</section><section class="wrap"><div class="hd"><h2>Boutique</h2><a href="#boutique">Voir les maillots</a></div><a href="#boutique" aria-label="Voir les maillots"><img class="aff" style="margin:0" src="boutique.webp" width="1600" height="900" alt="" loading="lazy"></a></section>`};
-const tiles=(c="")=>`<div class="gs ${c}">${GAMES.map(g=>{const n=by('live','next').find(m=>m.game===g.id);return `<a class="gt" href="#equipe-${g.slug}">${im(g)}<div><h3>${g.n}</h3>${n?`<p class="sm mut">${status(n)==='live'?'<span class="lv">En direct</span>':rel(n.start)+', '+hm(n.start)}</p>`:''}</div></a>`}).join('')}</div>`;
+ return hero+(A||B?`<div class="two-c">${A}${B}</div>`:'')+(nn.length?`<section class="wrap"><div class="hd"><h2>Actualités</h2></div><div class="news">${nn.map(ncard).join('')}</div></section>`:'')+`<section class="wrap"><div class="hd"><h2>Équipes</h2></div>${tiles("mi")}</section><section class="wrap"><div class="hd"><h2>Boutique</h2><a href="#boutique">Voir les maillots</a></div><a href="#boutique" aria-label="Voir les maillots"><img class="aff" style="margin:0" src="boutique.webp" width="1600" height="900" alt="" loading="lazy"></a></section>`+club};
+const tiles=(c="")=>`<div class="gs ${c}">${GAMES.map((g,i)=>{const n=by('live','next').find(m=>m.game===g.id);return `<a class="gt"${co0(g)} href="#equipe-${g.slug}">${im(g)}${kj('壱弐参肆伍'[i])}<div><h3>${g.n}</h3>${n?`<p class="sm mut">${status(n)==='live'?'<span class="lv">En direct</span>':rel(n.start)+', '+hm(n.start)}</p>`:''}</div></a>`}).join('')}</div>`;
 
 let mt='next',mg='all',md='',mo=0;
 V.matchs=()=>{
@@ -129,20 +135,20 @@ V.matchs=()=>{
 V.equipes=()=>`<div class="wrap page"><h1>Équipes</h1><div style="margin-top:18px">${tiles()}</div></div>`;
 V.equipe=g=>{
  const r=src().rosters[g.id]||{},ps=(r.players||[]).filter(p=>p.name),M=all().filter(m=>m.game===g.id),d=M.filter(m=>status(m)==='done').reverse(),n=M.filter(m=>['live','next'].includes(status(m))),w=d.filter(m=>res(m)==='V').length,on=fav.includes(g.id);
- return `<div class="th${cu(g)}">${im(g)}<div class="wrap"><a class="bk" href="#equipes">${ico('<path d="M15 5l-7 7 7 7"/>',20)}Équipes</a><h1>${g.n}</h1><button class="btn ${on?'k':'w'}" data-a="fav" data-id="${g.id}" aria-pressed="${on}">${on?'Suivie':'Suivre'}</button></div></div>
- <section class="wrap" style="padding-top:22px">${r.note?`<p class="mut" style="margin-bottom:22px;max-width:64ch">${esc(r.note)}</p>`:''}<div class="hd"><h2>Roster</h2></div>${ps.length?`<ul class="pl">${ps.map(p=>`<li><span class="cr" aria-hidden="true">${ini(p.name)}</span><div><h3>${esc(p.name)}</h3><p class="sm mut">${esc(p.role||'Joueur')}</p></div></li>`).join('')}</ul>`:box('Le roster sera annoncé prochainement.')}</section>
+ return `<div class="eq0"${co0(g)}><div class="th${cu(g)}">${im(g)}<div class="wrap"><a class="bk" href="#equipes">${ico('<path d="M15 5l-7 7 7 7"/>',20)}Équipes</a><h1>${g.n}</h1><button class="btn ${on?'k':'w'}" data-a="fav" data-id="${g.id}" aria-pressed="${on}">${on?'Suivie':'Suivre'}</button></div></div>
+ <section class="wrap" style="padding-top:22px">${r.note?`<p class="mut" style="margin-bottom:22px;max-width:64ch">${esc(r.note)}</p>`:''}<div class="hd"><h2>Roster</h2></div>${ps.length?`<ul class="pl">${ps.map(p=>`<li><div class="ph0" aria-hidden="true">${esc([...p.name][0].toUpperCase())}</div><div><h3>${esc(p.name)}</h3><p class="sm mut">${esc(p.role||'Joueur')}</p></div></li>`).join('')}</ul>`:box('Le roster sera annoncé prochainement.')}</section>
  ${d.length?`<section class="wrap"><div class="hd"><h2>Bilan</h2></div><div class="kp card">${g.br?`<div><b class="num">${d.length}</b><span>tournois joués</span></div><div style="grid-column:span 2"><b>${esc(d[0].rank||'–')}</b><span>dernier classement</span></div>`:`<div><b class="num">${w}</b><span>victoires</span></div><div><b class="num">${d.filter(m=>res(m)==='D').length}</b><span>défaites</span></div><div><b class="num">${Math.round(w/d.length*100)} %</b><span>de victoires</span></div>`}</div></section>`:''}
- ${n.length||d.length?`<div class="two-c">${n.length?`<section class="wrap"><div class="hd"><h2>À venir</h2></div>${list(n)}</section>`:''}${d.length?`<section class="wrap"><div class="hd"><h2>Résultats</h2></div>${list(d.slice(0,8))}</section>`:''}</div>`:''}`};
+ ${n.length||d.length?`<div class="two-c">${n.length?`<section class="wrap"><div class="hd"><h2>À venir</h2></div>${list(n)}</section>`:''}${d.length?`<section class="wrap"><div class="hd"><h2>Résultats</h2></div>${list(d.slice(0,8))}</section>`:''}</div>`:''}</div>`};
 
 V.communaute=()=>{
  const d=by('done').filter(m=>!G(m.game).br),w=d.filter(m=>res(m)==='V').length,last=d.slice(-8),nx=by('next').filter(m=>!G(m.game).br).slice(0,4);
- const pj=d.filter(m=>picks[m.id]&&res(m)!=='N'),ok=pj.filter(m=>(picks[m.id]==='z')===(res(m)==='V')).length,lk=Object.entries({discord:'Discord',x:'X',tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube',stream:'Stream'}).filter(([k])=>https(src().links[k]));
+ const pj=d.filter(m=>picks[m.id]&&res(m)!=='N'),ok=pj.filter(m=>(picks[m.id]==='z')===(res(m)==='V')).length,li=Object.entries({discord:'Discord',x:'X',tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube',stream:'Stream'}).filter(([k])=>https(lk()[k]));
  return `<div class="wrap page"><h1>Communauté</h1></div>
  <div class="two-c"><section class="wrap" style="padding-top:18px"><div class="hd"><h2>Performances</h2></div>${d.length?`<div class="kp card"><div><b class="num">${Math.round(w/d.length*100)} %</b><span>de victoires</span></div><div><b class="num">${w}</b><span>victoires</span></div><div><b class="num">${d.length}</b><span>matchs joués</span></div></div>
  <p class="sm mut" style="margin-top:20px">Derniers matchs, du plus ancien au plus récent</p><div class="fm">${last.map(m=>`<i class="${res(m)}" title="${esc(nm(m))}">${res(m)}</i>`).join('')}</div>`:box('Les statistiques apparaîtront après le premier résultat.')}</section>
  ${d.length?`<section class="wrap" style="padding-top:clamp(18px,calc(60px - 4vw),34px)"><div class="hd"><h2>Victoires par jeu</h2></div>${GAMES.filter(g=>!g.br).map(g=>{const l=d.filter(m=>m.game===g.id),v=l.filter(m=>res(m)==='V').length;return `<div class="bar"><span>${g.s}</span><div><i style="width:${l.length?v/l.length*100:0}%"></i></div><span class="mut num">${l.length?`${v} sur ${l.length}`:'–'}</span></div>`}).join('')}</section>`:''}</div>
  <section class="wrap"><div class="hd"><h2>Pronostics</h2>${pj.length?`<span class="num mut">${ok} sur ${pj.length} corrects</span>`:''}</div>${nx.length?`<div class="prs">${nx.map(m=>`<div class="pr card"><p class="sm mut">${G(m.game).s} · ${rel(m.start)} à ${hm(m.start)}</p><div class="two" role="group" aria-label="Vainqueur du match"><button data-a="pick" data-id="${esc(m.id)}" data-v="z" aria-pressed="${picks[m.id]==='z'}">Zykor</button><button data-a="pick" data-id="${esc(m.id)}" data-v="o" aria-pressed="${picks[m.id]==='o'}">${esc(nm(m))}</button></div></div>`).join('')}</div><p class="sm mut" style="margin-top:12px">Enregistrés sur cet appareil et verrouillés au début du match.</p>`:box('Les pronostics ouvriront avec le prochain match.')}</section>
- ${lk.length?`<section class="wrap"><div class="hd"><h2>Nous suivre</h2></div><div class="act">${lk.map(([k,n])=>`<a class="btn k" href="${esc(https(src().links[k]))}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></section>`:''}`};
+ ${li.length?`<section class="wrap"><div class="hd"><h2>Nous suivre</h2></div><div class="act">${li.map(([k,n])=>`<a class="btn k" href="${esc(https(lk()[k]))}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></section>`:''}`};
 
 const PROD=[{id:'mnr',f:'noir',n:'Maillot Zykor noir et rouge',d:'Col rond, renard et motifs ton sur ton.'},{id:'mro',f:'rose',n:'Maillot Zykor rose',d:'Col en V, fleurs de cerisier.'}];
 const pim=p=>/^[\w-]{8,80}$/.test(D.images[p.id]||'')?`<img class="ph" src="${(window.ZBLOB||'/_blob/')+D.images[p.id]}" alt="${p.n}">`:'';
@@ -160,7 +166,7 @@ let seenBefore=0;
 V.alertes=()=>{const A=alerts();return `<div class="wrap page"><h1>Notifications</h1></div><div class="two-c"><section class="wrap" style="padding-top:16px">${A.length?`<ul>${A.map(a=>`<li><button class="rw" data-a="${a[3]?'news':'match'}" data-id="${esc(a[2])}" style="padding:12px 0"><span class="${a[0]>seenBefore?'b':'mut'}">${esc(a[1])}</span>${a[0]>seenBefore?'<span class="sm hot" style="flex:none">Nouveau</span>':''}</button></li>`).join('')}</ul>`:box('Aucune notification pour le moment.')}</section>
  <section class="wrap"><div class="hd"><h2>Jeux suivis</h2></div><div class="card gp">${GAMES.map(g=>`<button class="rw" role="switch" aria-checked="${fav.includes(g.id)}" data-a="fav" data-id="${g.id}"><span>${g.n}</span><span class="sw"></span></button>`).join('')}</div>${window.ZWEB?'':'<p class="sm mut" style="margin-top:10px">Un rappel est envoyé 15 minutes avant chaque match suivi, puis au coup d’envoi.</p>'}
  <div class="hd" style="margin-top:28px"><h2>Affichage</h2></div><div class="card gp"><button class="rw" role="switch" aria-checked="${spoil}" data-a="spoil"><span>Masquer les scores</span><span class="sw"></span></button></div>
- <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 2.2</p></section></div>`};
+ <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 3.0</p></section></div>`};
 
 /* espace staff */
 let sv='matchs',ed=null,arm='',draft={},ros='val';
@@ -184,17 +190,17 @@ V.staff=()=>{if(!canEdit)return `<div class="wrap page"><h1>Espace staff</h1><p 
  <label>Statut<select id="f-st" name="st">${opt([['auto','Automatique : à venir puis en direct'],['done','Terminé'],['off','Annulé']],draft.st||'auto')}</select></label><div class="f3"><label>Zykor<input id="f-us" name="us" type="number" min="0" max="99" value="${val('us',0)}"></label><label>Adverse<input id="f-them" name="them" type="number" min="0" max="99" value="${val('them',0)}"></label><label>Classement<input id="f-rank" name="rank" maxlength="20" value="${val('rank')}" placeholder="Fortnite"></label></div>`,
  actus:()=>`<form data-f="actus"><h2>${ed?'Modifier l’actu':'Publier une actu'}</h2><label>Titre<input id="f-title" name="title" maxlength="110" required value="${val('title')}"></label><div class="f2"><label>Type<select id="f-tag" name="tag">${opt(['Annonce','Match','Résultat','Roster','Boutique','Événement'].map(x=>[x,x]),draft.tag||'Annonce')}</select></label><label>Jeu<select id="f-ng" name="game">${opt([['','Tous'],...GAMES.map(g=>[g.id,g.s])],draft.game||'')}</select></label></div><label>Texte<textarea id="f-body" name="body" maxlength="4000" required>${val('body')}</textarea></label><label>Lien, si besoin<input id="f-link" name="link" type="url" pattern="https://.*" value="${val('link')}" placeholder="https://…"></label><label style="display:flex;align-items:center;gap:10px"><input id="f-pin" name="pin" type="checkbox" style="width:24px;min-height:24px" ${draft.pin?'checked':''}>Garder à la une</label>`,
  rosters:()=>{const g=G(ros),r=D.rosters[ros]||{};return `<form data-f="rosters"><h2>Roster</h2><label>Équipe<select id="r-game" data-a="ros">${opt(GAMES.map(g=>[g.id,g.n]),ros)}</select></label><label>Présentation<input id="r-note" name="note" maxlength="240" value="${val('note',r.note)}"></label>${[0,1,2,3,4,5,6].map(i=>`<div class="f2"><label>Pseudo ${i+1}<input id="r-n${i}" name="n${i}" maxlength="40" value="${val('n'+i,r.players?.[i]?.name)}"></label><label>Rôle<input id="r-r${i}" name="r${i}" maxlength="40" value="${val('r'+i,r.players?(r.players[i]?.role||''):g.roles[i]||'')}"></label></div>`).join('')}`},
- liens:()=>`<form data-f="liens"><h2>Liens de l’équipe</h2>${[['stream','Stream'],['discord','Discord'],['x','X'],['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube']].map(([k,n])=>`<label>${n}<input id="l-${k}" name="${k}" type="url" pattern="https://.*" placeholder="https://…" value="${val(k,D.links[k])}"></label>`).join('')}`};
+ liens:()=>`<form data-f="liens"><h2>Liens de l’équipe</h2>${[['stream','Stream'],['discord','Discord'],['x','X'],['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube']].map(([k,n])=>`<label>${n}<input id="l-${k}" name="${k}" type="url" pattern="https://.*" placeholder="https://…" value="${val(k,lk()[k])}"></label>`).join('')}`};
  if(sv==='images')return head()+imgs()+'</div>';
- return head()+`<div class="two-c"><div>${F[sv]()}<div class="act"><button class="btn" id="save">Enregistrer</button>${ed?'<button type="button" class="btn k" data-a="cancel">Annuler</button>':''}</div></form></div>${['matchs','actus'].includes(sv)?`<div style="margin-top:20px"><h2 style="margin-bottom:12px">En ligne</h2><div id="slist">${slist()}</div></div>`:''}</div></div>`};
+ return head()+`<div class="two-c"><div>${F[sv]()}<div class="act"><button class="btn" id="save">Enregistrer</button>${ed?'<button type="button" class="btn k" data-a="cancel">Annuler</button>':''}</div></form></div>${['matchs','actus'].includes(sv)?`<div style="margin-top:20px"><h2 class="ti" style="margin-bottom:12px">En ligne</h2><div id="slist">${slist()}</div></div>`:''}</div></div>`};
 
 /* fiches */
 const open=h=>{$('#dbx').innerHTML=`<button class="ic x" data-a="close" aria-label="Fermer">${X}</button>`+h;if(!$('#dlg').open)$('#dlg').showModal()};
-const fiche=id=>{const m=all().find(x=>x.id===id);if(!m)return;shown.add(id);const g=G(m.game),s=status(m),st=https(m.stream||src().links.stream),z=x=>new Date(x).toISOString().replace(/[-:]|\.\d+/g,'');
+const fiche=id=>{const m=all().find(x=>x.id===id);if(!m)return;shown.add(id);const g=G(m.game),s=status(m),st=https(m.stream||lk().stream),z=x=>new Date(x).toISOString().replace(/[-:]|\.\d+/g,'');
  const cal=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(g.br?'Zykor : '+nm(m):'Zykor contre '+nm(m))}&dates=${z(m.start)}/${z(+new Date(m.start)+2*H)}&details=${encodeURIComponent(g.n+', '+(m.comp||''))}`;
  open(im(g,'ban'+cu(g))+`<div><div class="fx" style="padding:0;background:none"><div class="t"><span>${g.n}</span>${s==='live'?'<span class="lv">En direct</span>':`<span>${{next:'À venir',done:'Terminé',wait:'Score à venir',off:'Annulé'}[s]}</span>`}</div></div>${g.br?`<h2 style="font-size:24px;margin:14px 0 4px">${esc(nm(m))}</h2>${m.rank?`<p class="b" style="font-size:18px">${esc(m.rank)}</p>`:''}`:`<div class="vs"><div class="n">${cz}Zykor</div><div class="sc num">${['live','done'].includes(s)?`${+m.us||0} – ${+m.them||0}${s==='done'?`<small>${{V:'Victoire',D:'Défaite',N:'Match nul'}[res(m)]}</small>`:''}`:`${hm(m.start)}<small>${rel(m.start)}</small>`}</div><div class="n">${co(m)}${esc(nm(m))}</div></div>`}</div>
  <div>${m.comp?`<p class="rw"><span class="mut">Compétition</span><span style="text-align:right">${esc(m.comp)}</span></p>`:''}<p class="rw"><span class="mut">Date</span><span style="text-align:right">${rel(m.start)} à ${hm(m.start)}</span></p>${g.br?'':`<p class="rw"><span class="mut">Format</span><span>BO${+m.bo||1}</span></p>`}</div>
- <div class="act fxa">${st&&['live','next'].includes(s)?`<a class="btn" href="${esc(st)}" target="_blank" rel="noopener">Regarder le stream</a>`:''}${s==='next'?`<a class="btn w" href="${esc(cal)}" target="_blank" rel="noopener">Ajouter à l’agenda</a>`:''}<a class="btn k" href="#equipe-${g.slug}" data-a="close">Voir l’équipe</a></div>`);if(spoil)R()};
+ <div class="act fxa">${st&&['live','next'].includes(s)?`<a class="btn" href="${esc(st)}" target="_blank" rel="noopener">Regarder le stream</a>`:''}${s==='next'?`<a class="btn k" href="${esc(cal)}" target="_blank" rel="noopener">Ajouter à l’agenda</a>`:''}<a class="btn k" href="#equipe-${g.slug}" data-a="close">Voir l’équipe</a></div>`);if(spoil)R()};
 const article=id=>{const n=news().find(x=>x.id===id);if(!n)return;open((n.game?im(G(n.game),'ban'+cu(G(n.game))):'<div style="height:40px"></div>')+`<div><p class="sm mut">${esc(n.tag||'Actu')} · ${rel(n.date)}${n.game?' · '+G(n.game).n:''}</p><h2 style="font-size:24px;margin-top:6px">${esc(n.title)}</h2></div><p class="txt">${esc(n.body)}</p>${https(n.link)?`<div class="act"><a class="btn w" href="${esc(n.link)}" target="_blank" rel="noopener">En savoir plus</a></div>`:''}`)};
 let tt;const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
 
