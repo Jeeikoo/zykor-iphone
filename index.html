@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Application esport de l'équipe Zykor, pensée pour le téléphone : accueil avec le prochain match, calendrier et résultats, section en direct, cinq équipes, actualités, statistiques, pronostics, favoris et boutique. Un espace staff permet de publier matchs, scores, actus et rosters. Univers noir, blanc et rouge avec un renard. App de club esport, app de fans.">
 <meta name="theme-color" content="#07040b">
-<link rel="stylesheet" href="style.css?v=3.7"></head><body>
+<link rel="stylesheet" href="style.css?v=3.7.1"></head><body>
 <header id="top"><a id="brand" href="#accueil"><img src="head.webp" alt="" width="33" height="26">Zykor</a>
 <nav id="nav" aria-label="Navigation principale"></nav><span id="acts" style="display:flex"></span></header>
 <div id="ex" hidden><p class="wrap"></p></div>
@@ -25,9 +25,9 @@
 <dialog id="tir" aria-labelledby="tvt"><div class="tb" data-a="ferme"></div><div class="tv" id="tvp"><div class="tc0"><h2 id="tvt" class="ti">Actualités</h2><button class="ic" data-a="ferme" aria-label="Fermer les actualités"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="tvl"></div></div></dialog>
 <dialog id="dlg"><div class="bx" id="dbx"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="config.js?v=3.7"></script>
-<script src="web.js?v=3.7"></script>
-<script src="natif.js?v=3.7"></script>
+<script src="config.js?v=3.7.1"></script>
+<script src="web.js?v=3.7.1"></script>
+<script src="natif.js?v=3.7.1"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),https=u=>/^https:\/\//i.test(u||'')?u:'';
@@ -206,7 +206,7 @@ let seenBefore=0;
 V.alertes=()=>{const A=alerts();return `<div class="wrap page"><h1>Notifications</h1></div><div class="two-c"><section class="wrap" style="padding-top:16px">${A.length?`<ul>${A.map(a=>`<li><button class="rw" data-a="${a[3]?'news':'match'}" data-id="${esc(a[2])}" style="padding:12px 0"><span class="${a[0]>seenBefore?'b':'mut'}">${esc(a[1])}</span>${a[0]>seenBefore?'<span class="sm hot" style="flex:none">Nouveau</span>':''}</button></li>`).join('')}</ul>`:box('Aucune notification pour le moment.')}</section>
  <section class="wrap"><div class="hd"><h2>Jeux suivis</h2></div><div class="card gp">${GAMES.map(g=>`<button class="rw" role="switch" aria-checked="${fav.includes(g.id)}" data-a="fav" data-id="${g.id}"><span>${g.n}</span><span class="sw"></span></button>`).join('')}</div>${window.ZWEB?'':'<p class="sm mut" style="margin-top:10px">Un rappel est envoyé 15 minutes avant chaque match suivi, puis au coup d’envoi.</p>'}
  <div class="hd" style="margin-top:28px"><h2>Affichage</h2></div><div class="card gp"><button class="rw" role="switch" aria-checked="${spoil}" data-a="spoil"><span>Masquer les scores</span><span class="sw"></span></button></div>
- <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 3.7</p></section></div>`};
+ <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 3.7.1</p></section></div>`};
 
 /* espace staff */
 let sv='matchs',ed=null,arm='',draft={},ros='val';
