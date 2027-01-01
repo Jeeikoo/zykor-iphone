@@ -17,16 +17,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Application esport de l'équipe Zykor, pensée pour le téléphone : accueil avec le prochain match, calendrier et résultats, section en direct, cinq équipes, actualités, statistiques, pronostics, favoris et boutique. Un espace staff permet de publier matchs, scores, actus et rosters. Univers noir, blanc et rouge avec un renard. App de club esport, app de fans.">
 <meta name="theme-color" content="#07040b">
-<link rel="stylesheet" href="style.css?v=3.1"></head><body>
+<link rel="stylesheet" href="style.css?v=3.2"></head><body>
 <header id="top"><a id="brand" href="#accueil"><img src="head.webp" alt="" width="33" height="26">Zykor</a>
 <nav id="nav" aria-label="Navigation principale"></nav><span id="acts" style="display:flex"></span></header>
 <div id="ex" hidden><p class="wrap"></p></div>
 <main id="main" tabindex="-1"></main>
 <dialog id="dlg"><div class="bx" id="dbx"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="config.js?v=3.1"></script>
-<script src="web.js?v=3.1"></script>
-<script src="natif.js?v=3.1"></script>
+<script src="config.js?v=3.2"></script>
+<script src="web.js?v=3.2"></script>
+<script src="natif.js?v=3.2"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),https=u=>/^https:\/\//i.test(u||'')?u:'';
@@ -120,19 +120,33 @@ const row=m=>{const s=status(m),g=G(m.game),r=res(m),sc=['live','done'].includes
  return `<li><button class="m" data-a="match" data-id="${esc(m.id)}"><span class="t num"><b>${hm(m.start)}</b>${df(m.start,{day:'numeric',month:'short'})}</span><span><span class="e">${g.br?`<span>${co(m,'pt0')}${esc(nm(m))}</span>`:`<span class="${d&&r==='D'?'lo':''}">${cz.replace('cr z','cr z pt0')}Zykor</span><span class="${d&&r==='V'?'lo':''}">${co(m,'pt0')}${esc(nm(m))}</span>`}</span><span class="c">${s==='live'?'<span class="lv" style="margin-right:6px">En direct</span>':''}${g.s}${m.comp&&nm(m)!==m.comp?' · '+esc(m.comp):''}</span></span>${sc&&!h?`<span class="s num"><span class="${d&&r==='D'?'lo':''}">${+m.us||0}</span><span class="${d&&r==='V'?'lo':''}">${+m.them||0}</span></span>`:`<span class="s x">${h?'Voir':s==='off'?'Annulé':s==='wait'?'Score à venir':g.br?(m.rank?esc(m.rank):s==='live'?'En cours':'Tournoi'):'BO'+(+m.bo||1)}</span>`}</button></li>`};
 const box=(t,x='')=>`<div class="card emp" style="${x}"><p>${state==='load'?'Chargement…':t}</p></div>`;
 const list=(l,e)=>l.length?`<ul class="li">${l.map(row).join('')}</ul>`:box(e);
-const couv=n=>{const p=photos(n)[0];return p?cadre(p.i,p.r):n.game?im(G(n.game),'ph'):'<span class="em0"><span class="dq"><img src="logo.webp" alt=""></span></span>'};
-const ncard=(n,i)=>`<button class="nw ${i?'':'big'}" data-a="news" data-id="${esc(n.id)}"><div class="a"><div>${couv(n)}</div></div><div><p class="sm mut"><span class="tg">${esc(n.tag||'Actu')}</span>${rel(n.date)}</p><h3>${esc(n.title)}</h3></div></button>`;
+/* bannière d'une actu : remplie, ou entière sur la couleur de son fond (à défaut, sur son fond flouté) */
+const plein=p=>p.f==null?!p.c&&p.r>=1.7:!!p.f;
+const bande=p=>plein(p)?cadre(p.i,p.r,0,99):/^#[0-9a-f]{6}$/.test(p.c||'')?`<span class="cd" style="background:${p.c}"><img class="en" style="filter:none" src="${esc(lien(p.i))}" alt=""></span>`:cadre(p.i,1);
+const couv=(n,k=0)=>{const p=photos(n)[k];return p?bande(p):n.game?im(G(n.game),'ph'):'<span class="em0"><span class="dq"><img src="logo.webp" alt=""></span></span>'};
+/* actus de l'accueil : tout est visible, on passe de l'une à l'autre au doigt */
+let na=0;const lus=new Set();
+const actus=()=>news().filter(n=>!n.game||fav.includes(n.game)).slice(0,10);
+const slide=(n,i,l)=>{const P=photos(n);return `<article class="an1" aria-label="Actu ${i+1} sur ${l}" id="an-${esc(n.id)}"><h3>${esc(n.title)}</h3><div class="ba">${couv(n)}</div>${P.length>1?`<div class="mn">${P.map((p,k)=>`<button data-a="mini" data-id="${esc(n.id)}" data-v="${k}" aria-pressed="${!k}" aria-label="Image ${k+1}">${cadre(p.i,1.6)}</button>`).join('')}</div>`:''}<p class="tx ${lus.has(n.id)?'':'cl0'}">${esc(n.body)}</p><button class="ls" data-a="lire" data-id="${esc(n.id)}" hidden>Lire la suite</button>${https(n.link)?`<a class="btn k" href="${esc(n.link)}" target="_blank" rel="noopener">En savoir plus</a>`:''}<p class="sm mut">${esc(n.tag||'Actu')} · ${rel(n.date)}</p></article>`};
+const fil=l=>`<section class="wrap an0"><div class="hd"><h2>Actualités</h2>${l.length>1?`<div class="fl0"><button class="ic" data-a="an" data-v="-1" aria-label="Actu précédente">${ico('<path d="M15 5l-7 7 7 7"/>')}</button><button class="ic" data-a="an" data-v="1" aria-label="Actu suivante">${ico('<path d="M9 5l7 7-7 7"/>')}</button></div>`:''}</div><div class="an ${l.length>1?'':'un'}" tabindex="0" role="region" aria-label="Actualités, à faire défiler">${l.map((n,i)=>slide(n,i,l.length)).join('')}</div>${l.length>1?`<div class="pts" aria-hidden="true">${l.map(()=>'<i></i>').join('')}</div>`:''}</section>`;
+const aller=(i,b)=>{const c=$('.an'),e=c?.children[i];if(e)c.scrollTo({left:e.offsetLeft-c.children[0].offsetLeft,behavior:b&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})};
+/* la hauteur suit l'actu affichée */
+const caler=()=>{const c=$('.an');if(!c)return;const k=[...c.children];for(const e of k){const t=e.querySelector('.tx'),b=e.querySelector('.ls');if(t.classList.contains('cl0'))b.hidden=t.scrollHeight<=t.clientHeight+2}
+ const w=k[1]?k[1].offsetLeft-k[0].offsetLeft:1,fin=c.scrollLeft>=c.scrollWidth-c.clientWidth-4;na=k[1]?fin&&c.scrollLeft>4?k.length-1:Math.min(k.length-1,Math.round(c.scrollLeft/w)):0;
+ const vis=innerWidth<940?[k[na]]:k.filter(e=>{const x=e.offsetLeft-k[0].offsetLeft-c.scrollLeft;return x>-40&&x<c.clientWidth-60}),h=Math.max(...vis.map(e=>e.offsetHeight))+'px';if(c.style.height!==h)c.style.height=h;
+ document.querySelectorAll('.pts i').forEach((p,i)=>p.className=i===na?'on':'')};
+document.addEventListener('scroll',e=>{if(e.target.classList?.contains('an'))caler()},true);addEventListener('resize',()=>caler());
 
 const V={};
 V.accueil=()=>{
  const live=mine(by('live')),next=mine(by('next')),m=live[0]||next[0],L=m&&status(m)==='live';
- const back=mine(by('done')).reverse().slice(0,4),nx=[...live,...next].filter(x=>x!==m).slice(0,4),nn=news().filter(n=>!n.game||fav.includes(n.game)).slice(0,3);
+ const back=mine(by('done')).reverse().slice(0,4),nx=[...live,...next].filter(x=>x!==m).slice(0,4),nn=actus();
  const embl=`<div class="acc"><div class="wrap">${kj('狐の炎','kv0')}<div class="dq"><img src="logo.webp" width="505" height="605" alt=""></div><div><h1 class="zy">Zykor</h1><p class="su">Structure esport</p><div class="act">${https(lk().discord)?`<a class="btn" href="${esc(https(lk().discord))}" target="_blank" rel="noopener">Rejoindre le Discord</a>`:''}<a class="btn k" href="https://zykor.cloud/tournoi/" target="_blank" rel="noopener">Notre tournoi</a></div></div></div></div>`;
  const aff=m?`<section class="wrap"${co0(G(m.game))}><div class="hd"><h2>${L?'Match en cours':'Prochain match'}</h2></div>${poster(m)}</section>`
  :`<section class="wrap"><div class="hd"><h2>Prochain match</h2></div><div class="card vide">${state==='load'?'<p class="mut">Chargement…</p>':state==='out'?'<h3>Connexion impossible</h3><p class="mut">Vérifiez votre réseau pour voir les matchs et les actualités.</p>':`<h3>Aucun match programmé</h3><p class="mut">Les prochaines rencontres seront annoncées ici.</p>${canEdit?'<a class="btn" href="#staff">Ajouter un match</a>':''}`}</div></section>`;
  const hero=L?aff+embl:embl+aff,fl=ico('<path d="M9 5l7 7-7 7"/>',20),club=`<section class="wrap"><div class="hd"><h2>Le club</h2></div><div class="cl">${[['長','Notre équipe','Le staff et les managers de Zykor.','#staff'],['杯','Tournois','Les compétitions où joue Zykor.','#tournois'],['募','Recrutement','Les places à prendre chez Zykor.','#recrutement']].map(([k,t,d,u])=>`<a class="card" href="https://zykor.cloud/${u}" target="_blank" rel="noopener">${kj(k)}<div><h3>${t}</h3><p class="sm mut">${d}</p></div>${fl}</a>`).join('')}</div></section>`;
  const A=nx.length?`<section class="wrap"><div class="hd"><h2>À venir</h2><a href="#matchs">Calendrier</a></div>${list(nx)}</section>`:'',B=back.length?`<section class="wrap"><div class="hd"><h2>Derniers résultats</h2><a href="#matchs" data-a="past">Tout voir</a></div>${list(back)}</section>`:'';
- return hero+(A||B?`<div class="two-c">${A}${B}</div>`:'')+(nn.length?`<section class="wrap"><div class="hd"><h2>Actualités</h2></div><div class="news">${nn.map(ncard).join('')}</div></section>`:'')+`<section class="wrap"><div class="hd"><h2>Équipes</h2></div>${tiles("mi")}</section><section class="wrap"><div class="hd"><h2>Boutique</h2><a href="#boutique">Voir les maillots</a></div><a href="#boutique" aria-label="Voir les maillots"><img class="aff" style="margin:0" src="boutique.webp" width="1600" height="900" alt="" loading="lazy"></a></section>`+club};
+ return hero+(A||B?`<div class="two-c">${A}${B}</div>`:'')+(nn.length?fil(nn):'')+`<section class="wrap"><div class="hd"><h2>Équipes</h2></div>${tiles("mi")}</section><section class="wrap"><div class="hd"><h2>Boutique</h2><a href="#boutique">Voir les maillots</a></div><a href="#boutique" aria-label="Voir les maillots"><img class="aff" style="margin:0" src="boutique.webp" width="1600" height="900" alt="" loading="lazy"></a></section>`+club};
 const tiles=(c="")=>`<div class="gs ${c}">${GAMES.map((g,i)=>{const n=by('live','next').find(m=>m.game===g.id);return `<a class="gt"${co0(g)} href="#equipe-${g.slug}">${im(g)}${kj('壱弐参肆伍'[i])}<div><h3>${g.n}</h3>${n?`<p class="sm mut">${status(n)==='live'?'<span class="lv">En direct</span>':rel(n.start)+', '+hm(n.start)}</p>`:''}</div></a>`}).join('')}</div>`;
 
 let mt='next',mg='all',md='',mo=0;
@@ -183,7 +197,7 @@ let seenBefore=0;
 V.alertes=()=>{const A=alerts();return `<div class="wrap page"><h1>Notifications</h1></div><div class="two-c"><section class="wrap" style="padding-top:16px">${A.length?`<ul>${A.map(a=>`<li><button class="rw" data-a="${a[3]?'news':'match'}" data-id="${esc(a[2])}" style="padding:12px 0"><span class="${a[0]>seenBefore?'b':'mut'}">${esc(a[1])}</span>${a[0]>seenBefore?'<span class="sm hot" style="flex:none">Nouveau</span>':''}</button></li>`).join('')}</ul>`:box('Aucune notification pour le moment.')}</section>
  <section class="wrap"><div class="hd"><h2>Jeux suivis</h2></div><div class="card gp">${GAMES.map(g=>`<button class="rw" role="switch" aria-checked="${fav.includes(g.id)}" data-a="fav" data-id="${g.id}"><span>${g.n}</span><span class="sw"></span></button>`).join('')}</div>${window.ZWEB?'':'<p class="sm mut" style="margin-top:10px">Un rappel est envoyé 15 minutes avant chaque match suivi, puis au coup d’envoi.</p>'}
  <div class="hd" style="margin-top:28px"><h2>Affichage</h2></div><div class="card gp"><button class="rw" role="switch" aria-checked="${spoil}" data-a="spoil"><span>Masquer les scores</span><span class="sw"></span></button></div>
- <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 3.1</p></section></div>`};
+ <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 3.2</p></section></div>`};
 
 /* espace staff */
 let sv='matchs',ed=null,arm='',draft={},ros='val';
@@ -203,17 +217,20 @@ const att={};
 const upv=k=>{const pick=(t,c='')=>`<label class="btn k ${c}">${t}<input type="file" accept="image/png,image/jpeg,image/webp" data-up="${k}"></label>`,no=(i='')=>`<button type="button" class="btn o" data-a="uno" data-k="${k}" data-id="${i}">Retirer</button>`;
  if(k==='logo'){const m={game:draft.game||'val',opp:draft.opp,logo:draft.logo,lk:draft.lk,nl:draft.nl},l=logo(m);return `<div class="ul">${co(m,'lx')}<div><div class="act">${pick(l?'Changer':'Choisir')}${l?no():''}</div><p class="sm mut">${l&&!lien(draft.logo)?'Logo déjà enregistré pour cette équipe.':'Visible dans le calendrier et réutilisé à chaque match contre cette équipe.'}</p></div></div>`}
  if(k==='img')return `${lien(draft.img)?`<div class="vi pv">${cadre(draft.img,draft.ir)}</div>`:''}<div class="act">${pick(lien(draft.img)?'Changer':'Choisir')}${lien(draft.img)?no():''}</div><p class="sm mut">Facultatif. Sans affiche, l’app crée le face à face avec les deux logos.</p>`;
- const l=photos(draft);return `${l.map((p,i)=>`<div class="ph1"><div class="vi pv">${cadre(p.i,p.r)}</div><div class="act">${i?`<button type="button" class="btn k" data-a="une" data-id="${i}">Mettre en premier</button>`:''}${no(i)}</div></div>`).join('')}${l.length<6?`<div class="act">${pick(l.length?'Ajouter une autre image':'Ajouter une image')}</div>`:''}<p class="sm mut">${l.length?'La première image sert de couverture.':'Tous les formats conviennent. Le cadrage se fait tout seul.'}</p>`};
+ const l=photos(draft);return `${l.map((p,i)=>`<div class="ph1"><div class="ba">${bande(p)}</div><div class="act"><button type="button" class="btn k" data-a="cad" data-id="${i}">${plein(p)?'Montrer en entier':'Remplir la bannière'}</button>${i?`<button type="button" class="btn k" data-a="une" data-id="${i}">Mettre en premier</button>`:''}${no(i)}</div></div>`).join('')}${l.length<6?`<div class="act">${pick(l.length?'Ajouter une autre image':'Ajouter une image')}</div>`:''}<p class="sm mut">${l.length?'L’aperçu montre la bannière telle qu’elle apparaîtra. La première image s’affiche d’abord.':'Tous les formats conviennent. Le cadrage se fait tout seul.'}</p>`};
 const champ=k=>`<div class="up"><p>${{logo:'Logo de l’adversaire',img:'Affiche du match',imgs:'Images'}[k]}</p><div id="up-${k}">${upv(k)}</div></div>`,majUp=k=>{const e=$('#up-'+k);if(e)e.innerHTML=upv(k)};
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c},blob=(c,t,q)=>new Promise((y,n)=>c.toBlob(x=>x?y(x):n(),t,q));
-const photo=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=cvs(b.width*k,b.height*k),x=c.getContext('2d');x.fillStyle='#120b19';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return{b:await blob(c,'image/jpeg',.86),r:+(c.width/c.height).toFixed(3)}};
+const photo=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=cvs(b.width*k,b.height*k),x=c.getContext('2d');x.fillStyle='#120b19';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+ /* fond uni (logo sur blanc, par exemple) : la bannière le prolonge */
+ const m=cvs(48,48),y=m.getContext('2d',{willReadFrequently:true});y.drawImage(c,0,0,48,48);const p=y.getImageData(0,0,48,48).data,q=[];for(let i=0;i<48;i++)for(const o of[i,i+47*48,i*48,i*48+47])q.push([p[o*4],p[o*4+1],p[o*4+2]]);const g=[0,1,2].map(n=>Math.round(q.reduce((s,v)=>s+v[n],0)/q.length)),uni=q.every(v=>v.every((n,i)=>Math.abs(n-g[i])<16));
+ return{b:await blob(c,'image/jpeg',.86),r:+(c.width/c.height).toFixed(3),c:uni?'#'+g.map(n=>n.toString(16).padStart(2,'0')).join(''):''}};
 /* logo : marges retirées, transparence et fond reconnus */
 const sigle=async f=>{const b=await createImageBitmap(f),k=Math.min(1,640/Math.max(b.width,b.height)),c=cvs(b.width*k,b.height*k),x=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height;x.drawImage(b,0,0,w,h);const p=x.getImageData(0,0,w,h).data;
  let t=0,l=0,o=0,x0=w,y0=h,x1=0,y1=0;for(let i=0;i<w*h;i++){const a=p[i*4+3];if(a<40){t++;continue}const X=i%w,Y=i/w|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;o++;l+=p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11}
  let lk='c',cut=[0,0,w,h];if(o&&t>w*h*.02){lk=l/o<62?'d':'a';cut=[x0,y0,x1-x0+1,y1-y0+1]}else{const q=[0,w-1,(h-1)*w,h*w-1].map(i=>[p[i*4],p[i*4+1],p[i*4+2]]);if(q.every(v=>v.every((n,i)=>Math.abs(n-q[0][i])<14))){lk='#'+q[0].map(n=>n.toString(16).padStart(2,'0')).join('');x0=w;y0=h;x1=y1=-1;for(let i=0;i<w*h;i++)if(q[0].some((n,j)=>Math.abs(n-p[i*4+j])>28)){const X=i%w,Y=i/w|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}if(x1>x0&&y1>y0)cut=[x0,y0,x1-x0+1,y1-y0+1]}}
  const z=Math.min(1,360/Math.max(cut[2],cut[3])),d=cvs(cut[2]*z,cut[3]*z);d.getContext('2d').drawImage(c,...cut,0,0,d.width,d.height);return{b:await blob(d,'image/png'),lk}};
 const choisir=async(k,f)=>{if(!f)return;if(!assets){toast('Envoi d’images indisponible dans cet aperçu');return}let r;try{r=await(k==='logo'?sigle:photo)(f)}catch{toast('Cette image ne s’ouvre pas. Essayez un JPG ou un PNG.');return}
- const u=URL.createObjectURL(r.b);att[u]=r.b;if(k==='logo')Object.assign(draft,{logo:u,lk:r.lk,nl:false});else if(k==='img')Object.assign(draft,{img:u,ir:r.r});else draft.imgs=[...photos(draft),{i:u,r:r.r}];majUp(k)};
+ const u=URL.createObjectURL(r.b);att[u]=r.b;if(k==='logo')Object.assign(draft,{logo:u,lk:r.lk,nl:false});else if(k==='img')Object.assign(draft,{img:u,ir:r.r});else draft.imgs=[...photos(draft),{i:u,r:r.r,c:r.c}];majUp(k)};
 /* envoie les images en attente ; si l'enregistrement échoue, elles sont retirées du serveur */
 const ids=o=>[o?.logo,o?.img,...photos(o||{}).map(p=>p.i)].filter(okid);
 const envoi=async v=>{const fait=[],up=async i=>{if(!att[i])return i;const{id}=await assets.upload(att[i],{type:att[i].type});fait.push(id);return id};try{if(v.logo)v.logo=await up(v.logo);if(v.img)v.img=await up(v.img);if(v.imgs)for(const p of v.imgs)p.i=await up(p.i);return fait}catch(e){jeter(fait);throw e}};
@@ -249,17 +266,19 @@ const chrome=r=>{const tab=r.startsWith('equipe-')?'equipes':r,u=unread();
  const e=$('#ex'),t=demo()?'Contenu d’exemple : ces matchs, scores et adversaires sont fictifs.':state==='late'?'Connexion lente. Les données s’afficheront dès que possible.':'';e.hidden=!t;e.firstElementChild.textContent=t};
 const R=()=>{const r=route(),ch=r!==last;if(ch&&r==='alertes'){seenBefore=seen;seen=now();LS.set('seen',seen)}
  const g=r.startsWith('equipe-')&&GAMES.find(g=>g.slug===r.slice(7));
- $('#main').innerHTML=g?V.equipe(g):(V[r]&&r!=='equipe'?V[r]:V.accueil)();chrome(r);tick();
+ $('#main').innerHTML=g?V.equipe(g):(V[r]&&r!=='equipe'?V[r]:V.accueil)();chrome(r);if(ch)na=0;if($('.an')){aller(na);caler()}tick();
  if(ch){last=r;scrollTo(0,0)}};
 const soft=()=>{if(route()==='staff'&&last==='staff'&&canEdit&&$('#main form')){const l=$('#slist');if(l)l.innerHTML=slist();chrome('staff')}else R()};
-const tick=()=>{for(const e of document.querySelectorAll('[data-cd]')){const s=Math.max(0,Math.floor((new Date(e.dataset.cd)-now())/1e3)),j=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,p=n=>String(n).padStart(2,'0');const t='Dans '+(j?j+' j '+p(h)+' h '+p(m)+' min':h?h+' h '+p(m)+' min':m?m+' min '+p(s%60)+' s':s+' s');if(e.textContent!==t)e.textContent=t}};
+const tick=()=>{caler();for(const e of document.querySelectorAll('[data-cd]')){const s=Math.max(0,Math.floor((new Date(e.dataset.cd)-now())/1e3)),j=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,p=n=>String(n).padStart(2,'0');const t='Dans '+(j?j+' j '+p(h)+' h '+p(m)+' min':h?h+' h '+p(m)+' min':m?m+' min '+p(s%60)+' s':s+' s');if(e.textContent!==t)e.textContent=t}};
 let sig=null;const watch=()=>{tick();const c=new Map(all().map(m=>[m.id,status(m)]));if(sig){let ch=0;for(const[i,s]of c)if(sig.has(i)&&sig.get(i)!==s){ch=1;const m=all().find(x=>x.id===i);if(s==='live'&&fav.includes(m.game))toast(`En direct : ${G(m.game).br?nm(m):'Zykor contre '+nm(m)}`)}if(ch)soft()}sig=c};
 
 /* écriture */
 let busy=false;const wr=async(f,ok)=>{if(!db){toast('Enregistrement indisponible dans cet aperçu');return false}if(busy)return false;busy=true;try{await f();if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'?'Modification réservée au staff':'Échec de l’enregistrement. Réessayez.');return false}finally{busy=false}};
 const A={
  vue:d=>{const v=$(`#p-${d.id} .vu`);v.scrollTo({left:v.clientWidth*d.v,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
- match:fiche&&(d=>fiche(d.id)),news:d=>article(d.id),close:()=>$('#dlg').close(),
+ match:fiche&&(d=>fiche(d.id)),news:d=>{const i=actus().findIndex(n=>n.id===d.id);if(i<0)return article(d.id);if(route()!=='accueil')location.hash='accueil';setTimeout(()=>{$('.an0')?.scrollIntoView({block:'start'});aller(i)},60)},
+ an:d=>aller(Math.max(0,na+ +d.v),1),lire:d=>{lus.add(d.id);const e=document.getElementById('an-'+d.id);e.querySelector('.tx').classList.remove('cl0');e.querySelector('.ls').hidden=true;caler()},
+ mini:d=>{const n=news().find(x=>x.id===d.id),e=document.getElementById('an-'+d.id);if(!n)return;e.querySelector('.ba').innerHTML=couv(n,+d.v);e.querySelectorAll('.mn button').forEach((b,i)=>b.setAttribute('aria-pressed',i===+d.v))},close:()=>$('#dlg').close(),
  mg:d=>{mg=d.id;R()},mt:d=>{mt=d.id;R()},md:d=>{md=md===d.id?'':d.id;R();if(md&&innerWidth<940)setTimeout(()=>$('.jr')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))},mo:d=>{mo+=+d.id;md='';R()},past:()=>{mt='past';md=''},
  fav:d=>{fav=fav.includes(d.id)?fav.filter(x=>x!==d.id):[...fav,d.id];LS.set('fav',fav);R()},spoil:()=>{spoil=!spoil;shown.clear();LS.set('spoil',spoil);R()},
  pick:d=>{const m=all().find(x=>x.id===d.id);if(m&&status(m)==='next'){picks[d.id]=d.v;LS.set('picks',picks)}R()},
@@ -267,6 +286,7 @@ const A={
  edit:d=>{const m=(sv==='matchs'?D.matches:D.news).find(x=>x.id===d.id);if(!m)return;ed=d.id;draft={...m};if(sv==='matchs'){draft.start=loc(m.start);draft.st=m.off?'off':m.done?'done':'auto'}R();$('#main form').scrollIntoView({block:'center'})},
  del:async d=>{if(arm!==d.id){arm=d.id;soft();return}arm='';if(ed===d.id){ed=null;draft={};R()}const vu=ids((sv==='matchs'?D.matches:D.news).find(x=>x.id===d.id));if(await wr(()=>db.collection(sv==='matchs'?'matches':'news').doc(d.id).delete(),'Supprimé'))jeter(vu)},
  uno:d=>{if(d.k==='logo')Object.assign(draft,{logo:'',lk:'',nl:true});else if(d.k==='img')Object.assign(draft,{img:'',ir:0});else draft.imgs=photos(draft).filter((_,i)=>i!==+d.id);majUp(d.k)},
+ cad:d=>{const l=photos(draft).map(p=>({...p})),p=l[+d.id];p.f=plein(p)?0:1;draft.imgs=l;majUp('imgs')},
  une:d=>{const l=photos(draft),[p]=l.splice(+d.id,1);draft.imgs=[p,...l];majUp('imgs')},
  unim:d=>saveIm(d.id,''),
  sc:d=>{const m=D.matches.find(x=>x.id===d.id);if(m)wr(()=>db.doc('matches/'+d.id).update({[d.f]:Math.max(0,(+m[d.f]||0)+ +d.v)}))},
@@ -277,7 +297,7 @@ document.addEventListener('change',e=>{if(e.target.dataset.up){choisir(e.target.
 document.addEventListener('submit',async e=>{e.preventDefault();const k=e.target.dataset.f,f=Object.fromEntries(new FormData(e.target)),b=$('#save');b.disabled=true;let ok;const T=s=>String(s||'').trim();
  const garder=async(v,o,f,t)=>{if([v.logo,v.img,...(v.imgs||[]).map(p=>p.i)].some(i=>att[i]))toast('Envoi des images…');let fait;try{fait=await envoi(v)}catch(e){toast(e?.code==='quota_or_state'?'Image refusée : trop lourde ou plus de place':e?.code==='invalid_argument'?'Modification réservée au staff':'Échec de l’envoi des images. Réessayez.');return false}const r=await wr(f,t);r?jeter(ids(o)):jeter(fait);return r};
  if(k==='matchs'){const o=D.matches.find(m=>m.id===ed),v={game:f.game,bo:+f.bo,opp:T(f.opp),comp:T(f.comp),start:new Date(f.start).toISOString(),stream:T(f.stream),us:+f.us||0,them:+f.them||0,rank:T(f.rank),done:f.st==='done',off:f.st==='off',logo:lien(draft.logo)?draft.logo:draft.nl?'':connu(f.opp)?.logo||'',lk:lien(draft.logo)?draft.lk||'':draft.nl?'':connu(f.opp)?.lk||'',nl:!!draft.nl,img:lien(draft.img)?draft.img:'',ir:+draft.ir||0,end:f.st==='done'?o?.end||Math.max(+new Date(f.start),Math.min(now(),+new Date(f.start)+2*H)):0};ok=await garder(v,o,()=>ed?db.doc('matches/'+ed).set(v):db.collection('matches').add(v),ed?'Match mis à jour':'Match ajouté')}
- if(k==='actus'){const o=D.news.find(m=>m.id===ed),v={title:T(f.title),tag:f.tag,game:f.game,body:T(f.body),link:T(f.link),imgs:photos(draft).map(p=>({i:p.i,r:+p.r||1.78})),pin:!!f.pin,date:o?.date||new Date().toISOString()};ok=await garder(v,o,()=>ed?db.doc('news/'+ed).set(v):db.collection('news').add(v),ed?'Actu mise à jour':'Actu publiée')}
+ if(k==='actus'){const o=D.news.find(m=>m.id===ed),v={title:T(f.title),tag:f.tag,game:f.game,body:T(f.body),link:T(f.link),imgs:photos(draft).map(p=>({i:p.i,r:+p.r||1.78,c:p.c||'',...(p.f==null?{}:{f:p.f})})),pin:!!f.pin,date:o?.date||new Date().toISOString()};ok=await garder(v,o,()=>ed?db.doc('news/'+ed).set(v):db.collection('news').add(v),ed?'Actu mise à jour':'Actu publiée')}
  if(k==='rosters'){const p=[];for(let i=0;i<7;i++)if(T(f['n'+i])||T(f['r'+i]))p.push({name:T(f['n'+i]),role:T(f['r'+i])});ok=await wr(()=>db.doc('rosters/'+ros).set({note:T(f.note),players:p}),'Roster enregistré')}
  if(k==='liens')ok=await wr(()=>db.doc('settings/links').set(Object.fromEntries(Object.entries(f).map(([a,b])=>[a,T(b)]))),'Liens enregistrés');
  b.disabled=false;if(ok){ed=null;draft={};R()}});
