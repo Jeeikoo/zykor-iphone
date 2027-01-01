@@ -17,16 +17,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Application esport de l'équipe Zykor, pensée pour le téléphone : accueil avec le prochain match, calendrier et résultats, section en direct, cinq équipes, actualités, statistiques, pronostics, favoris et boutique. Un espace staff permet de publier matchs, scores, actus et rosters. Univers noir, blanc et rouge avec un renard. App de club esport, app de fans.">
 <meta name="theme-color" content="#07040b">
-<link rel="stylesheet" href="style.css?v=3.6"></head><body>
+<link rel="stylesheet" href="style.css?v=3.7"></head><body>
 <header id="top"><a id="brand" href="#accueil"><img src="head.webp" alt="" width="33" height="26">Zykor</a>
 <nav id="nav" aria-label="Navigation principale"></nav><span id="acts" style="display:flex"></span></header>
 <div id="ex" hidden><p class="wrap"></p></div>
 <main id="main" tabindex="-1"></main>
+<dialog id="tir" aria-labelledby="tvt"><div class="tb" data-a="ferme"></div><div class="tv" id="tvp"><div class="tc0"><h2 id="tvt" class="ti">Actualités</h2><button class="ic" data-a="ferme" aria-label="Fermer les actualités"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="tvl"></div></div></dialog>
 <dialog id="dlg"><div class="bx" id="dbx"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="config.js?v=3.6"></script>
-<script src="web.js?v=3.6"></script>
-<script src="natif.js?v=3.6"></script>
+<script src="config.js?v=3.7"></script>
+<script src="web.js?v=3.7"></script>
+<script src="natif.js?v=3.7"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),https=u=>/^https:\/\//i.test(u||'')?u:'';
@@ -127,7 +128,7 @@ const couv=(n,k=0)=>{const p=photos(n)[k];return p?bande(p):n.game?im(G(n.game),
 /* actus de l'accueil : tout est visible, on passe de l'une à l'autre au doigt */
 let na=0;const lus=new Set();
 const actus=()=>news().filter(n=>!n.game||fav.includes(n.game)).slice(0,10);
-const slide=(n,i,l,pg)=>{const P=photos(n);return `<article class="an1"${pg?'':` data-a="actus" data-id="${esc(n.id)}"`} aria-label="Actu ${i+1} sur ${l}" id="an-${esc(n.id)}"><h3>${esc(n.title)}</h3><div class="ba">${couv(n)}</div>${P.length>1?`<div class="mn">${P.map((p,k)=>`<button data-a="mini" data-id="${esc(n.id)}" data-v="${k}" aria-pressed="${!k}" aria-label="Image ${k+1}">${cadre(p.i,1.6)}</button>`).join('')}</div>`:''}<p class="tx ${lus.has(n.id)?'':'cl0'}">${esc(n.body)}</p><button class="ls" data-a="lire" data-id="${esc(n.id)}" hidden>Lire la suite</button>${https(n.link)?`<a class="btn k" href="${esc(n.link)}" target="_blank" rel="noopener">En savoir plus</a>`:''}<p class="sm mut">${esc(n.tag||'Actu')} · ${rel(n.date)}</p></article>`};
+const slide=(n,i,l,pg)=>{const P=photos(n);return `<article class="an1"${pg?'':` data-a="actus" data-id="${esc(n.id)}"`} aria-label="Actu ${i+1} sur ${l}" id="${pg?'at':'an'}-${esc(n.id)}"><h3>${esc(n.title)}</h3><div class="ba">${couv(n)}</div>${P.length>1?`<div class="mn">${P.map((p,k)=>`<button data-a="mini" data-p="${pg?'at':'an'}" data-id="${esc(n.id)}" data-v="${k}" aria-pressed="${!k}" aria-label="Image ${k+1}">${cadre(p.i,1.6)}</button>`).join('')}</div>`:''}<p class="tx ${lus.has(n.id)?'':'cl0'}">${esc(n.body)}</p><button class="ls" data-a="lire" data-p="${pg?'at':'an'}" data-id="${esc(n.id)}" hidden>Lire la suite</button>${https(n.link)?`<a class="btn k" href="${esc(n.link)}" target="_blank" rel="noopener">En savoir plus</a>`:''}<p class="sm mut">${esc(n.tag||'Actu')} · ${rel(n.date)}</p></article>`};
 const fil=l=>`<section class="wrap an0"><div class="hd"><h2 data-a="actus">Actualités</h2><a href="#actus">Tout voir</a>${l.length>1?`<div class="fl0"><button class="ic" data-a="an" data-v="-1" aria-label="Actu précédente">${ico('<path d="M15 5l-7 7 7 7"/>')}</button><button class="ic" data-a="an" data-v="1" aria-label="Actu suivante">${ico('<path d="M9 5l7 7-7 7"/>')}</button></div>`:''}</div><div class="an ${l.length>1?'':'un'}" tabindex="0" role="region" aria-label="Actualités, à faire défiler">${l.map((n,i)=>slide(n,i,l.length)).join('')}</div>${l.length>1?`<div class="pts" aria-hidden="true">${l.map(()=>'<i></i>').join('')}</div>`:''}</section>`;
 /* bandeau des derniers résultats, tout en haut de l'accueil */
 const court=m=>{const r=rel(m.start);return /^(Hier|Aujourd)/.test(r)?r:df(m.start,{weekday:'short',day:'numeric',month:'short'})};
@@ -142,9 +143,9 @@ const caler=()=>{for(const e of document.querySelectorAll('.an1')){const t=e.que
 document.addEventListener('scroll',e=>{if(e.target.classList?.contains('an'))caler()},true);addEventListener('resize',()=>caler());
 
 const V={};
-/* toutes les actus publiées, de la plus récente à la plus ancienne, rangées par mois */
-V.actus=()=>{const l=[...src().news].sort((a,b)=>new Date(b.date)-new Date(a.date));let m='',h='';l.forEach((n,i)=>{const k=cap(df(n.date,{month:'long',year:'numeric'}));if(k!==m){if(m)h+='</div>';h+=`<h2 class="ms">${k}</h2><div class="ta">`;m=k}h+=slide(n,i,l.length,1)});
- return `<div class="wrap page"><a class="bk" href="#accueil">${ico('<path d="M15 5l-7 7 7 7"/>',18)}Accueil</a><h1>Actualités</h1>${l.length?h+'</div>':box('Aucune actualité pour le moment.','margin-top:16px')}</div>`};
+/* toutes les actus publiées, de la plus récente à la plus ancienne, rangées par mois : volet qui glisse depuis la gauche */
+const toutes=()=>{const l=[...src().news].sort((a,b)=>new Date(b.date)-new Date(a.date));let m='',h='';l.forEach((n,i)=>{const k=cap(df(n.date,{month:'long',year:'numeric'}));if(k!==m){if(m)h+='</div>';h+=`<h3 class="ms">${k}</h3><div class="ta">`;m=k}h+=slide(n,i,l.length,1)});return l.length?h+'</div>':box('Aucune actualité pour le moment.')};
+const volet=v=>{const t=$('#tir'),p=$('#tvp'),on=t.classList.contains('ou');if(v){$('#tvl').innerHTML=toutes();if(!t.open)t.showModal();if(!on){clearTimeout(volet.t);p.style.transform='';p.scrollTop=0;t.offsetWidth;t.classList.add('ou')}caler()}else if(on){p.style.transform='';t.classList.remove('ou');volet.t=setTimeout(()=>t.close(),320)}return v!==on};
 V.accueil=()=>{
  const live=mine(by('live')),next=mine(by('next')),m=live[0]||next[0],L=m&&status(m)==='live';
  const back=mine(by('done')).reverse().slice(0,8),nx=[...live,...next].filter(x=>x!==m).slice(0,4),nn=actus();
@@ -205,7 +206,7 @@ let seenBefore=0;
 V.alertes=()=>{const A=alerts();return `<div class="wrap page"><h1>Notifications</h1></div><div class="two-c"><section class="wrap" style="padding-top:16px">${A.length?`<ul>${A.map(a=>`<li><button class="rw" data-a="${a[3]?'news':'match'}" data-id="${esc(a[2])}" style="padding:12px 0"><span class="${a[0]>seenBefore?'b':'mut'}">${esc(a[1])}</span>${a[0]>seenBefore?'<span class="sm hot" style="flex:none">Nouveau</span>':''}</button></li>`).join('')}</ul>`:box('Aucune notification pour le moment.')}</section>
  <section class="wrap"><div class="hd"><h2>Jeux suivis</h2></div><div class="card gp">${GAMES.map(g=>`<button class="rw" role="switch" aria-checked="${fav.includes(g.id)}" data-a="fav" data-id="${g.id}"><span>${g.n}</span><span class="sw"></span></button>`).join('')}</div>${window.ZWEB?'':'<p class="sm mut" style="margin-top:10px">Un rappel est envoyé 15 minutes avant chaque match suivi, puis au coup d’envoi.</p>'}
  <div class="hd" style="margin-top:28px"><h2>Affichage</h2></div><div class="card gp"><button class="rw" role="switch" aria-checked="${spoil}" data-a="spoil"><span>Masquer les scores</span><span class="sw"></span></button></div>
- <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 3.6</p></section></div>`};
+ <div class="hd" style="margin-top:28px"><h2>Compte</h2></div>${window.ZCOMPTE()}<p class="sm mut" style="margin-top:22px">Version 3.7</p></section></div>`};
 
 /* espace staff */
 let sv='matchs',ed=null,arm='',draft={},ros='val';
@@ -267,11 +268,11 @@ let tt;const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('on')
 
 /* rendu */
 const route=()=>decodeURIComponent(location.hash.slice(1))||'accueil';let last='';
-const chrome=r=>{const tab=r.startsWith('equipe-')?'equipes':r==='actus'?'accueil':r,u=unread();
+const chrome=r=>{const tab=r.startsWith('equipe-')?'equipes':r,u=unread();
  $('#nav').innerHTML=TABS.map(([i,n,p])=>`<a href="#${i}" ${i===tab?'aria-current="page"':''}>${ico(p)}<span>${n}</span></a>`).join('');
  $('#acts').innerHTML=(canEdit?`<a class="ic" href="#staff" aria-label="Espace staff">${ico('<path d="M4 20h4L19.500 8.500l-4-4L4 16zM13 7l4 4"/>')}</a>`:'')+`<a class="ic" href="#alertes" aria-label="Notifications${u?`, ${u} nouvelles`:''}">${ico('<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>')}${u?`<b>${u}</b>`:''}</a>`;
  const e=$('#ex'),t=demo()?'Contenu d’exemple : ces matchs, scores et adversaires sont fictifs.':state==='late'?'Connexion lente. Les données s’afficheront dès que possible.':'';e.hidden=!t;e.firstElementChild.textContent=t};
-const R=()=>{const r=route(),ch=r!==last;if(ch&&r==='alertes'){seenBefore=seen;seen=now();LS.set('seen',seen)}
+const R=()=>{let r=route();const v=r==='actus'&&!!last;if(r==='actus'){if(!last)history.replaceState(null,'','#accueil');r=last||'accueil'}if(volet(v)&&r===last){tick();return}const ch=r!==last;if(ch&&r==='alertes'){seenBefore=seen;seen=now();LS.set('seen',seen)}
  const g=r.startsWith('equipe-')&&GAMES.find(g=>g.slug===r.slice(7));
  $('#main').innerHTML=g?V.equipe(g):(V[r]&&r!=='equipe'?V[r]:V.accueil)();chrome(r);if(ch)na=0;if($('.an')){aller(na);caler()}tick();
  if(ch){last=r;scrollTo(0,0)}};
@@ -283,9 +284,9 @@ let sig=null;const watch=()=>{tick();const c=new Map(all().map(m=>[m.id,status(m
 let busy=false;const wr=async(f,ok)=>{if(!db){toast('Enregistrement indisponible dans cet aperçu');return false}if(busy)return false;busy=true;try{await f();if(ok)toast(ok);return true}catch(e){toast(e?.code==='invalid_argument'?'Modification réservée au staff':'Échec de l’enregistrement. Réessayez.');return false}finally{busy=false}};
 const A={
  vue:d=>{const v=$(`#p-${d.id} .vu`);v.scrollTo({left:v.clientWidth*d.v,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
- match:fiche&&(d=>fiche(d.id)),news:d=>A.actus(d),actus:d=>{location.hash='actus';if(d.id)setTimeout(()=>{const e=document.getElementById('an-'+d.id);if(e&&e!==$('.an1'))e.scrollIntoView({block:'start'})},60)},
- an:d=>aller(Math.max(0,na+ +d.v),1),lire:d=>{lus.add(d.id);const e=document.getElementById('an-'+d.id);e.querySelector('.tx').classList.remove('cl0');e.querySelector('.ls').hidden=true;caler()},
- mini:d=>{const n=news().find(x=>x.id===d.id),e=document.getElementById('an-'+d.id);if(!n)return;e.querySelector('.ba').innerHTML=couv(n,+d.v);e.querySelectorAll('.mn button').forEach((b,i)=>b.setAttribute('aria-pressed',i===+d.v))},close:()=>$('#dlg').close(),
+ match:fiche&&(d=>fiche(d.id)),news:d=>A.actus(d),ferme:()=>{if(route()==='actus')history.back()},actus:d=>{location.hash='actus';if(d.id)setTimeout(()=>{const e=document.getElementById('at-'+d.id),p=$('#tvp');if(e&&e!==p.querySelector('.an1'))p.scrollTop=e.offsetTop-78},60)},
+ an:d=>aller(Math.max(0,na+ +d.v),1),lire:d=>{lus.add(d.id);const e=document.getElementById(d.p+'-'+d.id);e.querySelector('.tx').classList.remove('cl0');e.querySelector('.ls').hidden=true;caler()},
+ mini:d=>{const n=news().find(x=>x.id===d.id),e=document.getElementById(d.p+'-'+d.id);if(!n)return;e.querySelector('.ba').innerHTML=couv(n,+d.v);e.querySelectorAll('.mn button').forEach((b,i)=>b.setAttribute('aria-pressed',i===+d.v))},close:()=>$('#dlg').close(),
  mg:d=>{mg=d.id;R()},mt:d=>{mt=d.id;R()},md:d=>{md=md===d.id?'':d.id;R();if(md&&innerWidth<940)setTimeout(()=>$('.jr')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))},mo:d=>{mo+=+d.id;md='';R()},past:()=>{mt='past';md='';vc=false},
  vc:()=>{vc=!vc;md='';mo=0;R()},cal1:()=>{vc=true;md='';mo=0},
  fav:d=>{fav=fav.includes(d.id)?fav.filter(x=>x!==d.id):[...fav,d.id];LS.set('fav',fav);R()},spoil:()=>{spoil=!spoil;shown.clear();LS.set('spoil',spoil);R()},
@@ -309,6 +310,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const k=e.target
  if(k==='rosters'){const p=[];for(let i=0;i<7;i++)if(T(f['n'+i])||T(f['r'+i]))p.push({name:T(f['n'+i]),role:T(f['r'+i])});ok=await wr(()=>db.doc('rosters/'+ros).set({note:T(f.note),players:p}),'Roster enregistré')}
  if(k==='liens')ok=await wr(()=>db.doc('settings/links').set(Object.fromEntries(Object.entries(f).map(([a,b])=>[a,T(b)]))),'Liens enregistrés');
  b.disabled=false;if(ok){ed=null;draft={};R()}});
+/* volet des actus : Échap, bouton retour ou glissement vers la gauche pour le fermer */
+$('#tir').addEventListener('cancel',e=>{e.preventDefault();A.ferme()});for(const n of['wheel','touchmove'])$('.tb').addEventListener(n,e=>e.preventDefault(),{passive:false});
+{const p=$('#tvp');let x=0,y=0,d=0,s=0;const fin=()=>{if(s!==1)return;s=0;p.style.transition='';if(d<-80){p.style.transform='';A.ferme()}else p.style.transform=''};
+p.addEventListener('touchstart',e=>{s=e.touches.length===1?0:2;x=e.touches[0].clientX;y=e.touches[0].clientY;d=0},{passive:true});p.addEventListener('touchmove',e=>{const a=e.touches[0].clientX-x,b=e.touches[0].clientY-y;if(!s&&Math.hypot(a,b)>10)s=a<0&&Math.abs(a)>Math.abs(b)*1.4?1:2;if(s===1){d=Math.min(0,a);p.style.transition='none';p.style.transform=`translateX(${d}px)`}},{passive:true});p.addEventListener('touchend',fin);p.addEventListener('touchcancel',()=>{d=0;fin()})}
 addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();R()});
 
 /* démarrage */
